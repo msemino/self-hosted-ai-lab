@@ -14,7 +14,11 @@
 
 </div>
 
-> **Privacy note:** this is a sanitized architecture writeup of a system I run at home. No IPs, tokens, phone numbers, or account names are included — those live only on my machines.
+> **Case study.** This repository documents the *architecture* of a real, always-on system running on my own
+> hardware. It is the written design argument — the decisions and the trade-offs — **not the implementation**:
+> no IPs, tokens, phone numbers or account names. The components it describes have their own deep-dives:
+> [local-agent-orchestrator](https://github.com/msemino/local-agent-orchestrator) (agent + LLM tuning) and
+> [whatsapp-voice-transcriber](https://github.com/msemino/whatsapp-voice-transcriber) (the transcription worker, with code).
 
 ---
 
@@ -27,7 +31,7 @@ The trick is splitting it across two machines by their strengths:
 | Node | Role | Why |
 |---|---|---|
 | 🟢 **Mini-PC** (low-power, always on, ~20 W) | **The body** — 24/7 services: agent orchestrator, chat gateways, job queues | Cheap to run forever; stable host for anything that must never sleep |
-| 🔴 **GPU workstation** (RTX 3090, 24 GB) | **The brain** — heavy compute: local LLM inference + speech-to-text | Only powered when needed; does the work the mini-PC can't |
+| 🔴 **GPU workstation** (single 24 GB NVIDIA GPU) | **The brain** — heavy compute: local LLM inference + speech-to-text | Only powered when needed; does the work the mini-PC can't |
 
 They're stitched together over a **private mesh VPN**, so the body can reach the brain as if they were on the same LAN — from anywhere.
 
@@ -48,7 +52,7 @@ flowchart LR
         GW --> Q
     end
 
-    subgraph BRAIN [🔴 GPU workstation · RTX 3090 · on-demand]
+    subgraph BRAIN [🔴 GPU workstation · 24 GB NVIDIA GPU · on-demand]
         direction TB
         LLM[Local LLM<br/>via Ollama]
         STT[Speech-to-text<br/>Whisper.cpp · CUDA]
@@ -81,7 +85,7 @@ sequenceDiagram
     participant P as 📱 Sender
     participant G as 🟢 Gateway (mini-PC)
     participant Q as 🟢 Queue
-    participant W as 🔴 Whisper (RTX 3090)
+    participant W as 🔴 Whisper (GPU node)
     P->>G: voice note
     G->>Q: enqueue audio + sender metadata
     Note over W: watcher pulls the queue<br/>every few minutes
@@ -102,7 +106,7 @@ The orchestrator runs as a persistent service on the mini-PC and uses the **loca
 | Concern | Choice |
 |---|---|
 | Always-on host | Low-power mini-PC, Linux, **systemd** services (`Restart=always`) |
-| Heavy compute | RTX 3090 workstation, powered on-demand |
+| Heavy compute | Single 24 GB NVIDIA GPU workstation, powered on-demand |
 | Local LLM | **Ollama** (OpenAI-compatible API) |
 | Speech-to-text | **Whisper.cpp** (CUDA build, large model) |
 | Networking | **Tailscale** mesh VPN (nodes reachable anywhere, privately) |
@@ -128,5 +132,5 @@ Most "AI assistant" setups are a thin wrapper over a paid cloud API. I wanted to
 ---
 
 <div align="center">
-<sub>Built and operated in a home lab · mini-PC + RTX 3090 · 100% self-hosted</sub>
+<sub>Built and operated in a private lab · mini-PC + a single 24 GB NVIDIA GPU · 100% self-hosted</sub>
 </div>
