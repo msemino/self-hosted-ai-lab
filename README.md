@@ -4,7 +4,7 @@
 
 ### A personal, two-node AI system: a 24/7 agent orchestrator with a local-LLM brain, controlled over chat, with on-device voice transcription
 
-**No cloud APIs. No data leaving the house. A always-on mini-PC is the *body*; a GPU workstation is the *brain*. They talk over a private mesh, and the whole thing is driven from a regular messaging app.**
+**No cloud APIs. No data leaving the house. An always-on mini-PC is the *body*; a GPU workstation is the *brain*. They talk over a private mesh, and the whole thing is driven from a regular messaging app.**
 
 [![Ollama](https://img.shields.io/badge/Ollama-local%20LLM-000000?logo=ollama&logoColor=white)](https://ollama.com)
 [![Whisper](https://img.shields.io/badge/Whisper.cpp-CUDA-5A29E4)](https://github.com/ggerganov/whisper.cpp)
